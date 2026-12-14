@@ -1,0 +1,316 @@
+/* ============================================================
+   SOS Trivia — Spectator CSS
+   Extends player.css. Adds the stats strip and
+   disables all interactive elements for spectator-only views.
+   ============================================================ */
+
+/* ---- Wrap ---- */
+.trivia-spectator-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ============================================================
+   STATS STRIP
+   Prominent but frontend-styled — not an admin widget
+   ============================================================ */
+.trivia-spectator-stats {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #1e293b;
+    border-radius: 14px 14px 0 0;
+    overflow: hidden;
+    margin-bottom: 0;
+}
+
+.trivia-spec-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: .75rem 1.25rem;
+    min-width: 90px;
+    border-right: 1px solid rgba(255,255,255,.08);
+    flex-shrink: 0;
+}
+
+.trivia-spec-stat:last-child { border-right: none; }
+
+.trivia-spec-stat--progress {
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: .75rem;
+    min-width: 0;
+    padding: .75rem 1.25rem;
+}
+
+.trivia-spec-stat__num {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.trivia-spec-stat__label {
+    font-size: .65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: #64748b;
+    margin-top: .2rem;
+}
+
+/* Progress bar inside stat strip */
+.trivia-spec-progress-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,.1);
+    border-radius: 999px;
+    overflow: hidden;
+    min-width: 60px;
+}
+
+.trivia-spec-progress-bar {
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 999px;
+    transition: width .5s ease;
+    min-width: 3px;
+}
+
+/* Phase badge inside stats strip */
+.trivia-spec-phase-badge {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: .25rem .75rem;
+    border-radius: 999px;
+    background: rgba(255,255,255,.08);
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+/* Phase-specific badge colours */
+.trivia-spec-phase-badge--question,
+.trivia-spec-phase-badge--tiebreaker,
+.trivia-spec-phase-badge--poll      { background: #92400e; color: #fef3c7; }
+.trivia-spec-phase-badge--reveal,
+.trivia-spec-phase-badge--explanation { background: #065f46; color: #d1fae5; }
+.trivia-spec-phase-badge--leaderboard,
+.trivia-spec-phase-badge--poll_results,
+.trivia-spec-phase-badge--finished  { background: #1e40af; color: #dbeafe; }
+
+/* Connect stats strip to card below */
+.trivia-spectator-app .trivia-card,
+.trivia-spectator-app > .trivia-card {
+    border-radius: 0 0 14px 14px;
+    margin-top: 0;
+}
+
+/* ============================================================
+   SPECTATOR OVERRIDES — disable interactivity
+   ============================================================ */
+
+/* Options look identical to player but are non-interactive */
+.trivia-opt--spectator {
+    cursor: default !important;
+    pointer-events: none !important;
+    user-select: none;
+}
+
+/* Correct answer highlight (shown during reveal) */
+.trivia-opt--spectator.trivia-opt--correct {
+    background: #ecfdf5 !important;
+    border-color: #059669 !important;
+    color: #065f46 !important;
+}
+.trivia-opt--spectator.trivia-opt--correct .trivia-opt__letter {
+    background: #059669 !important;
+    color: #fff !important;
+}
+
+/* Wrong options dimmed during reveal */
+.trivia-opt--spectator-wrong {
+    opacity: .55;
+}
+
+/* Spectator watching notice */
+.trivia-spec-watching {
+    font-size: .75rem;
+    color: #94a3b8;
+    text-align: center;
+    margin-top: .875rem;
+    padding: .35rem .75rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+/* Lobby player count highlight */
+.trivia-spec-lobby-count {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #3b82f6;
+}
+
+/* Reveal label */
+.trivia-reveal-label {
+    font-size: .8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #94a3b8;
+    margin-bottom: .625rem;
+}
+
+/* Explanation */
+.trivia-card--explanation .trivia-explanation-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    background: #f5f3ff;
+    border-left: 4px solid #8b5cf6;
+    padding: 1rem 1.25rem;
+    border-radius: 0 8px 8px 0;
+    color: #1e293b;
+}
+
+/* Text answer placeholder */
+.trivia-spec-text-placeholder {
+    text-align: center;
+    font-style: italic;
+    color: #94a3b8;
+    padding: 1.25rem;
+    background: #f8fafc;
+    border: 2px dashed #e2e8f0;
+    border-radius: 8px;
+    font-size: .95rem;
+}
+
+/* Slider spectator */
+.trivia-spec-slider-wrap { padding: .5rem 0 .25rem; }
+.trivia-spec-slider-range {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    font-size: .85rem;
+    color: #64748b;
+    font-weight: 600;
+}
+.trivia-spec-slider-range input[type=range] {
+    flex: 1;
+    opacity: .5;
+    cursor: default;
+}
+.trivia-spec-slider-hint {
+    font-style: italic;
+    color: #94a3b8;
+    font-size: .85rem;
+    text-align: center;
+    margin-top: .5rem;
+}
+
+/* Poll badge */
+.trivia-poll-badge {
+    display: inline-block;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: .25rem .875rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    margin-bottom: .75rem;
+}
+
+/* ============================================================
+   POLL RESULTS
+   ============================================================ */
+.trivia-spec-poll-bars {
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+    margin-top: 1rem;
+}
+
+.trivia-spec-poll-row {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    font-size: .9rem;
+}
+
+.trivia-spec-poll-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: #f1f5f9;
+    font-weight: 800;
+    font-size: .75rem;
+    flex-shrink: 0;
+    color: #334155;
+}
+
+.trivia-spec-poll-text {
+    width: 140px;
+    flex-shrink: 0;
+    font-weight: 500;
+    color: #334155;
+    font-size: .85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trivia-spec-poll-bar-wrap {
+    flex: 1;
+    height: 1.5rem;
+    background: #f1f5f9;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.trivia-spec-poll-bar {
+    height: 100%;
+    border-radius: 6px;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+    min-width: 3px;
+}
+
+.trivia-spec-poll-pct {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #1e293b;
+    min-width: 3rem;
+    text-align: right;
+    font-size: .9rem;
+}
+
+.trivia-spec-poll-count {
+    color: #94a3b8;
+    font-size: .8rem;
+    min-width: 2.5rem;
+}
+
+.trivia-spec-poll-total {
+    font-size: .8rem;
+    color: #94a3b8;
+    text-align: right;
+    margin-top: .5rem;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 480px) {
+    .trivia-spectator-stats { border-radius: 10px 10px 0 0; }
+    .trivia-spec-stat { padding: .6rem .875rem; min-width: 70px; }
+    .trivia-spec-stat__num { font-size: 1.2rem; }
+    .trivia-spec-poll-text { width: 90px; }
+}
