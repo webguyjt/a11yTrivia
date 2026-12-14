@@ -182,17 +182,44 @@
         return el ? el.textContent : '';
     }
 
+    function metaOf(q) {
+        try { return q.question_meta ? JSON.parse(q.question_meta) : {}; } catch (e) { return {}; }
+    }
+    function optText(q, l) {
+        if (q['option_'+l]) return q['option_'+l];
+        if (q.question_type === 'true_false') return l === 'a' ? 'True' : (l === 'b' ? 'False' : '');
+        return '';
+    }
+    // Slider and written questions have no option list; show the answer as plain facts.
+    function buildAnswerFacts(q) {
+        var m = metaOf(q), type = q.question_type;
+        if (type === 'slider') {
+            var tol = parseFloat(m.tolerance) || 0;
+            return '<p class="presenter-answer">Correct answer: <strong>' + esc(m.correct) + '</strong></p>' +
+                   (tol > 0 ? '<p class="presenter-answer-note">Within ' + esc(tol) + ' earns half points</p>' : '');
+        }
+        if (type === 'short_answer' || type === 'long_answer') {
+            var acc = [m.correct_text].concat(m.alt_answers || []).filter(Boolean);
+            return acc.length ? '<p class="presenter-answer">Accepted: <strong>' + acc.map(esc).join(', ') + '</strong></p>'
+                              : '<p class="presenter-answer-note">The host marks written answers.</p>';
+        }
+        return '';
+    }
     function buildOptions(q, revealCorrect) {
         var letters = ['a','b','c','d'];
-        return letters.filter(function(l){ return q['option_'+l]; }).map(function(l) {
-            var isCorrect = revealCorrect && l === q.correct_option;
+        var correctSet = q.question_type === 'multi_select' ? (metaOf(q).correct_options || []) : [q.correct_option];
+        if (q.question_type === 'slider' || q.question_type === 'short_answer' || q.question_type === 'long_answer') {
+            return revealCorrect ? buildAnswerFacts(q) : '';
+        }
+        return letters.filter(function(l){ return optText(q, l); }).map(function(l) {
+            var isCorrect = revealCorrect && correctSet.indexOf(l) > -1;
             var cls = 'presenter-option' +
                       (isCorrect                     ? ' presenter-option--correct' : '') +
                       (revealCorrect && !isCorrect   ? ' presenter-option--wrong'   : '');
             return '<div class="' + cls + '">' +
                 '<span class="presenter-option__letter">' + l.toUpperCase() + '</span>' +
-                '<span class="presenter-option__text">' + esc(q['option_'+l]) +
-                (isCorrect ? ' <span class="presenter-check" aria-hidden="true">✓</span>' : '') +
+                '<span class="presenter-option__text">' + esc(optText(q, l)) +
+                (isCorrect ? ' <span class="presenter-check" aria-hidden="true">✓</span><span class="screen-reader-text"> (correct answer)</span>' : '') +
                 '</span></div>';
         }).join('');
     }

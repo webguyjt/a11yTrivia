@@ -286,25 +286,42 @@
         var q = data.question;
         if (!q) return;
 
-        var letters = ['a','b','c','d'].filter(function(l){ return q['option_'+l]; });
-        var opts    = letters.map(function(l) {
-            var isCorrect = l === q.correct_option;
-            var cls = 'trivia-opt trivia-opt--spectator' +
-                (isCorrect ? ' trivia-opt--correct'          : '') +
-                (!isCorrect ? ' trivia-opt--wrong trivia-opt--spectator-wrong' : '');
-            return '<div class="' + cls + '" aria-label="Option ' + l.toUpperCase() + ': ' + escH(q['option_'+l]) + (isCorrect ? ' — correct answer' : '') + '">' +
-                '<span class="trivia-opt__letter" aria-hidden="true">' + l.toUpperCase() + '</span>' +
-                '<span class="trivia-opt__text">' + escH(q['option_'+l]) +
-                    (isCorrect ? ' <span class="trivia-opt__icon" aria-hidden="true">✓</span>' : '') +
-                '</span>' +
-            '</div>';
-        }).join('');
+        var meta = {};
+        try { meta = JSON.parse(q.question_meta || '{}'); } catch(e) {}
+        var type = q.question_type || 'multiple_choice';
+        var label = function(l) {
+            if (q['option_'+l]) return q['option_'+l];
+            return type === 'true_false' ? (l === 'a' ? 'True' : (l === 'b' ? 'False' : '')) : '';
+        };
+        var correctSet = type === 'multi_select' ? (meta.correct_options || []) : [q.correct_option];
+        var body;
+        if (type === 'slider') {
+            var tol = parseFloat(meta.tolerance) || 0;
+            body = '<p class="trivia-spec-answer">Correct answer: <strong>' + escH(meta.correct) + '</strong></p>' +
+                   (tol > 0 ? '<p class="trivia-spec-slider-hint">Within ' + escH(tol) + ' earns half points</p>' : '');
+        } else if (type === 'short_answer' || type === 'long_answer') {
+            var acc = [meta.correct_text].concat(meta.alt_answers || []).filter(Boolean);
+            body = acc.length ? '<p class="trivia-spec-answer">Accepted: <strong>' + acc.map(escH).join(', ') + '</strong></p>'
+                              : '<p class="trivia-spec-slider-hint">The host marks written answers.</p>';
+        } else {
+            body = '<ul class="trivia-options trivia-options--reveal trivia-options--spectator" aria-label="Answer options" style="list-style:none;padding:0;margin:0 0 1rem">' +
+                ['a','b','c','d'].filter(function(l){ return label(l); }).map(function(l) {
+                    var isCorrect = correctSet.indexOf(l) > -1;
+                    var cls = 'trivia-opt trivia-opt--spectator' +
+                        (isCorrect ? ' trivia-opt--correct' : ' trivia-opt--wrong trivia-opt--spectator-wrong');
+                    return '<li class="' + cls + '">' +
+                        '<span class="trivia-opt__letter" aria-hidden="true">' + l.toUpperCase() + '</span>' +
+                        '<span class="trivia-opt__text">' + escH(label(l)) +
+                            (isCorrect ? ' <span class="trivia-opt__icon" aria-hidden="true">✓</span><span class="trivia-sr-only"> (correct answer)</span>' : '') +
+                        '</span></li>';
+                }).join('') + '</ul>';
+        }
 
         setApp(
             '<div class="trivia-card trivia-card--reveal trivia-card--spectator">' +
             '<p class="trivia-reveal-label">Answer Revealed</p>' +
             '<h2 class="trivia-q-text">' + escH(q.question_text) + '</h2>' +
-            '<div class="trivia-options trivia-options--reveal trivia-options--spectator" role="list">' + opts + '</div>' +
+            body +
             '</div>'
         );
     }

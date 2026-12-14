@@ -190,6 +190,7 @@ class A11yTrivia_Game_State {
                 if ( $question && ! in_array( $state->phase, $reveal_phases, true ) ) {
                     $question->correct_option = null;
                     $question->explanation    = null;
+                    $question->question_meta  = self::public_meta( $question->question_meta );
                 }
             }
 
@@ -220,7 +221,7 @@ class A11yTrivia_Game_State {
                 if ( ! $question ) {
                     $question = $wpdb->get_row( $wpdb->prepare(
                         "SELECT id, question_text, option_a, option_b, option_c, option_d,
-                                points, timer_seconds, has_explanation, explanation, correct_option, question_type
+                                points, timer_seconds, has_explanation, explanation, correct_option, question_type, question_meta
                          FROM {$wpdb->prefix}soc_question_bank WHERE id = %d",
                         $state->current_item_id
                     ) );
@@ -250,8 +251,20 @@ class A11yTrivia_Game_State {
             set_transient( $cache_key, $base_cache, 3 );
         }
 
+        // The player's own answer, so the reveal screen can show how they did
+        $player_answer = null;
+        $answer_phases = array( 'reveal', 'explanation', 'review', 'interstitial', 'tb_reveal', 'poll_results' );
+        if ( $player_id && $state->current_item_type === 'question' && $state->current_item_id && in_array( $state->phase, $answer_phases, true ) ) {
+            $player_answer = $wpdb->get_row( $wpdb->prepare(
+                "SELECT choice, answer_text, is_correct, points_awarded
+                 FROM {$wpdb->prefix}a11ytrivia_answers WHERE player_id = %d AND question_id = %d",
+                $player_id, $state->current_item_id
+            ) );
+        }
+
         // Merge per-player fields — always fresh, never cached
         return array_merge( $base_cache, array(
+            'player_answer'        => $player_answer,
             'game_id'              => (int) $game_id,
             'server_time'          => current_time( 'mysql' ),
             'player_answered'      => $answered,
@@ -260,6 +273,17 @@ class A11yTrivia_Game_State {
             'poll_results'         => $poll_results,
             'review_answers'       => $review_answers,
         ) );
+    }
+
+    /**
+     * Question settings that are safe to show while a question is still open.
+     * Correct answers, accepted text and tolerances stay on the server until the reveal.
+     */
+    private static function public_meta( $json ) {
+        $meta = $json ? json_decode( $json, true ) : array();
+        if ( ! is_array( $meta ) ) return null;
+        $safe = array_intersect_key( $meta, array_flip( array( 'min', 'max', 'step', 'chart_type' ) ) );
+        return wp_json_encode( $safe );
     }
 
     // -------------------------------------------------------------------------

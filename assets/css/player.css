@@ -234,7 +234,7 @@
 .trivia-options--reveal .trivia-opt--wrong {
     background: #fef2f2;
     border-color: #e5e7eb;
-    color: #6b7280;
+    color: #4b5563;
 }
 .trivia-opt__icon { margin-left: auto; font-size: 1.1rem; color: #059669; }
 
@@ -488,3 +488,12 @@ noscript { display: block; text-align: center; padding: 2rem; color: #dc2626; }
 
 /* ---- Manual review waiting ---- */
 .trivia-card--manual-review { text-align: center; }
+
+/* Reveal screen: result line, option list and facts for slider and written answers */
+ul.trivia-options--reveal { list-style: none; margin: 0 0 1rem; padding: 0; }
+.trivia-opt__note { font-weight: 400; font-size: .9em; }
+.trivia-reveal-result { font-weight: 700; font-size: 1.1rem; margin: .5rem 0 1rem; }
+.trivia-reveal-facts { margin: 0 0 1rem; text-align: left; }
+.trivia-reveal-facts dt { font-weight: 700; margin-top: .6rem; }
+.trivia-reveal-facts dd { margin: .15rem 0 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.trivia-card--question > .trivia-error { font-size: 1rem; font-weight: 600; margin-top: 1rem; }

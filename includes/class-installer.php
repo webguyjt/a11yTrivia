@@ -81,7 +81,7 @@ class A11yTrivia_Installer {
                         player_id      BIGINT UNSIGNED NOT NULL,
                         game_id        BIGINT UNSIGNED NOT NULL,
                         question_id    BIGINT UNSIGNED NOT NULL,
-                        choice         CHAR(1),
+                        choice         VARCHAR(10),
                         is_correct     TINYINT(1)      NOT NULL DEFAULT 0,
                         points_awarded SMALLINT        NOT NULL DEFAULT 0,
                         answer_text    TEXT,
@@ -95,7 +95,7 @@ class A11yTrivia_Installer {
                     'player_id'     => 'BIGINT UNSIGNED NOT NULL',
                     'game_id'       => 'BIGINT UNSIGNED NOT NULL',
                     'question_id'   => 'BIGINT UNSIGNED NOT NULL',
-                    'choice'        => 'CHAR(1)',
+                    'choice'        => 'VARCHAR(10)',
                     'is_correct'    => 'TINYINT(1) NOT NULL DEFAULT 0',
                     'points_awarded'=> 'SMALLINT NOT NULL DEFAULT 0',
                     'answer_text'   => 'TEXT',
@@ -202,6 +202,20 @@ class A11yTrivia_Installer {
             } else {
                 self::upgrade_table( $full, $def['columns'], $def['after'] );
             }
+        }
+        self::widen_choice_column();
+    }
+
+    /**
+     * Earlier builds stored an answer's choice in CHAR(1), which cannot hold a
+     * multi-select answer such as "a,c". Widen it on existing installs.
+     */
+    private static function widen_choice_column() {
+        global $wpdb;
+        $table = $wpdb->prefix . 'a11ytrivia_answers';
+        $col   = $wpdb->get_row( "SHOW COLUMNS FROM $table LIKE 'choice'" );
+        if ( $col && isset( $col->Type ) && stripos( $col->Type, 'char(1)' ) === 0 ) {
+            $wpdb->query( "ALTER TABLE $table MODIFY `choice` VARCHAR(10) NULL" );
         }
     }
 

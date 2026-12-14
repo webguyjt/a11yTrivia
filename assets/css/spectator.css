@@ -314,3 +314,7 @@
     .trivia-spec-stat__num { font-size: 1.2rem; }
     .trivia-spec-poll-text { width: 90px; }
 }
+
+/* Reveal for slider and written questions */
+.trivia-spec-answer { font-size: 1.6rem; margin: 1rem 0; }
+.trivia-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

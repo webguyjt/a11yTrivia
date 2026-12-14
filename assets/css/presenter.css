@@ -510,3 +510,8 @@
     .presenter-poll-option-text { width: 120px; }
     .presenter-stage { padding: 4rem 1rem 3rem; }
 }
+
+/* Reveal for slider and written questions */
+.presenter-answer { font-size: 2.2rem; margin: 1.5rem 0 .5rem; }
+.presenter-answer-note { font-size: 1.3rem; opacity: .85; }
+.trivia-presenter-body .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

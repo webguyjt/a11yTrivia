@@ -394,7 +394,7 @@
         var submitBtn = document.getElementById('trivia-slider-submit');
         if (submitBtn) submitBtn.addEventListener('click', function() {
             var val = slider ? slider.value : mid;
-            submitTextAnswer(String(val), q.id);
+            submitSliderAnswer(val, q.id);
         });
     }
 
@@ -482,20 +482,16 @@
         clearTimer();
         var q = data.question;
         if ( ! q ) return;
-        announce('Answer revealed: ' + q.correct_option.toUpperCase() + ' — ' + q['option_' + q.correct_option]);
-
-        var opts = buildOptionsReveal(q, data);
-        var progress = buildProgress(data);
+        var rev = buildReveal(q, data);
+        announce(rev.announce);
 
         setScreen(
             '<div class="trivia-card trivia-card--reveal" role="main">' +
-            progress +
+            buildProgress(data) +
             '<h2 class="trivia-card__title" id="trivia-reveal-heading">Answer revealed</h2>' +
             '<p class="trivia-q-text--reveal">' + escH(q.question_text) + '</p>' +
-            '<fieldset class="trivia-options trivia-options--reveal">' +
-            '<legend class="trivia-sr-only">Answer options</legend>' +
-            opts +
-            '</fieldset>' +
+            '<p class="trivia-reveal-result" id="trivia-reveal-result">' + rev.result + '</p>' +
+            rev.html +
             '<p class="trivia-waiting-note">Waiting for the host to continue…</p>' +
             '</div>'
         );
@@ -614,10 +610,7 @@
             '<div class="trivia-card trivia-card--tb-reveal" role="main">' +
             '<h2 class="trivia-card__title" id="trivia-tbr-heading">Tiebreaker result</h2>' +
             '<p class="trivia-q-text--reveal">' + escH(q.question_text) + '</p>' +
-            '<fieldset class="trivia-options trivia-options--reveal">' +
-            '<legend class="trivia-sr-only">Tiebreaker answers</legend>' +
             opts +
-            '</fieldset>' +
             '<p class="trivia-waiting-note">Waiting for host to reveal winners…</p>' +
             '</div>'
         );
@@ -798,57 +791,64 @@
         }
     }
 
-    async function submitAnswer(choice, questionId) {
-        var fs = document.getElementById('trivia-options-fs');
-        if (fs) fs.querySelectorAll('[data-choice]').forEach(function(b){ b.disabled=true; });
-        // Disable TF buttons too
-        document.querySelectorAll('.trivia-tf-btn').forEach(function(b){ b.disabled=true; });
+    var ANSWER_CONTROLS = '#trivia-options-fs [data-choice], .trivia-tf-btn, .trivia-ms-cb, #trivia-ms-submit, ' +
+        '#trivia-text-input, #trivia-text-submit, #trivia-slider-input, #trivia-slider-submit';
+
+    function setControlsDisabled(off) {
+        document.querySelectorAll(ANSWER_CONTROLS).forEach(function(el){ el.disabled = off; });
+    }
+
+    function showAnswerError(msg) {
+        var el = document.getElementById('trivia-answer-error');
+        if (!el) {
+            el = document.createElement('p');
+            el.id = 'trivia-answer-error';
+            el.className = 'trivia-error';
+            el.setAttribute('role', 'alert');
+            var card = document.querySelector('.trivia-card--question') || document.getElementById('trivia-app');
+            if (card) card.appendChild(el);
+        }
+        el.textContent = msg;
+    }
+
+    // Send an answer. On a real failure the controls come back so the player can try again.
+    async function postAnswer(payload) {
+        setControlsDisabled(true);
         state.answered = true;
+        payload.game_id = GAME_ID;
         try {
-            var res = await fetch(API + '/answer', {
-                method:'POST', credentials:'same-origin',
-                headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({ choice: choice, game_id: GAME_ID }),
+            var res  = await fetch(API + '/answer', {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
             });
-            var data = await res.json();
-            if (!res.ok) throw new Error(data.message||'Could not record answer.');
-            if (fs) {
-                var chosen = fs.querySelector('[data-choice="'+choice+'"]');
-                if (chosen) chosen.classList.add('trivia-opt--selected');
+            var data = {};
+            try { data = await res.json(); } catch (e) {}
+            if (!res.ok) {
+                // Too late, wrong moment or not registered: nothing to retry.
+                if (res.status === 409 || res.status === 401) {
+                    announce(data.message || 'Your answer could not be recorded.');
+                    renderWaitingForHost();
+                    return false;
+                }
+                throw new Error(data.message || 'Could not record your answer.');
             }
             renderWaitingForHost();
-        } catch(err) { renderWaitingForHost(); }
+            return true;
+        } catch (err) {
+            state.answered = false;
+            setControlsDisabled(false);
+            var btn = document.getElementById('trivia-ms-submit');
+            if (btn && !document.querySelectorAll('.trivia-ms-cb:checked').length) btn.disabled = true;
+            showAnswerError((err && err.message ? err.message + ' ' : '') + 'Check your connection and try again.');
+            return false;
+        }
     }
 
-    async function submitMultiAnswer(choices, questionId) {
-        var fs = document.getElementById('trivia-options-fs');
-        if (fs) fs.querySelectorAll('input,button').forEach(function(b){ b.disabled=true; });
-        state.answered = true;
-        try {
-            var res = await fetch(API + '/answer', {
-                method:'POST', credentials:'same-origin',
-                headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({ choices: choices, game_id: GAME_ID }),
-            });
-            renderWaitingForHost();
-        } catch(err) { renderWaitingForHost(); }
-    }
-
-    async function submitTextAnswer(text, questionId) {
-        var inp = document.getElementById('trivia-text-input') || document.getElementById('trivia-slider-input');
-        var btn = document.getElementById('trivia-text-submit') || document.getElementById('trivia-slider-submit');
-        if (inp) inp.disabled = true;
-        if (btn) btn.disabled = true;
-        state.answered = true;
-        try {
-            var res = await fetch(API + '/answer', {
-                method:'POST', credentials:'same-origin',
-                headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({ answer_text: text, game_id: GAME_ID }),
-            });
-            renderWaitingForHost();
-        } catch(err) { renderWaitingForHost(); }
-    }
+    function submitAnswer(choice, questionId)      { return postAnswer({ choice: choice }); }
+    function submitMultiAnswer(choices, questionId){ return postAnswer({ choices: choices }); }
+    function submitSliderAnswer(value, questionId) { return postAnswer({ value: Number(value) }); }
+    function submitTextAnswer(text, questionId)    { return postAnswer({ answer_text: text }); }
 
     // -------------------------------------------------------------------------
     // Option builders
@@ -864,18 +864,90 @@
         }).join('');
     }
 
+    function parseMeta(q) {
+        try { return q.question_meta ? JSON.parse(q.question_meta) : {}; } catch (e) { return {}; }
+    }
+
+    function optionLabel(q, l) {
+        if (q['option_' + l]) return q['option_' + l];
+        if (q.question_type === 'true_false') return l === 'a' ? 'True' : (l === 'b' ? 'False' : '');
+        return '';
+    }
+
+    // One row of a reveal list. State is also written out in words, not only colour.
+    function revealRow(letter, text, isCorrect, note) {
+        var cls = 'trivia-opt trivia-opt--reveal' + (isCorrect ? ' trivia-opt--correct' : ' trivia-opt--wrong');
+        return '<li class="' + cls + '">' +
+            '<span class="trivia-opt__letter" aria-hidden="true">' + letter.toUpperCase() + '</span>' +
+            '<span class="trivia-opt__text">' + escH(text) +
+            (isCorrect ? ' <span class="trivia-opt__icon" aria-hidden="true">✓</span>' : '') +
+            (note ? ' <span class="trivia-opt__note">(' + escH(note) + ')</span>' : '') +
+            '</span></li>';
+    }
+
+    function chosenLetters(pa) {
+        if (!pa || !pa.choice) return [];
+        return String(pa.choice).split(',').filter(Boolean);
+    }
+
+    // Choice-based questions: multiple choice, true/false and multi-select.
     function buildOptionsReveal(q, data) {
-        var letters = ['a','b','c','d'];
-        return letters.filter(function(l){ return q['option_'+l]; }).map(function(l) {
-            var isCorrect = (l === q.correct_option);
-            var cls = 'trivia-opt trivia-opt--reveal' + (isCorrect?' trivia-opt--correct':' trivia-opt--wrong');
-            var icon = isCorrect ? ' <span class="trivia-opt__icon" aria-hidden="true">✓</span>' : '';
-            return '<div class="' + cls + '" role="listitem" ' +
-                'aria-label="Option '+l.toUpperCase()+': '+escH(q['option_'+l])+(isCorrect?' (correct answer)':'')+'">'+
-                '<span class="trivia-opt__letter" aria-hidden="true">'+l.toUpperCase()+'</span>'+
-                '<span class="trivia-opt__text">'+escH(q['option_'+l])+icon+'</span>'+
-                '</div>';
+        var pa   = data && data.player_answer;
+        var meta = parseMeta(q);
+        var mine = chosenLetters(pa);
+        var correctSet = q.question_type === 'multi_select' ? (meta.correct_options || []) : [q.correct_option];
+        var rows = ['a','b','c','d'].filter(function(l){ return optionLabel(q, l); }).map(function(l) {
+            var isCorrect = correctSet.indexOf(l) > -1;
+            var picked    = mine.indexOf(l) > -1;
+            var note = isCorrect ? (picked ? 'correct, your answer' : (q.question_type === 'multi_select' ? 'correct, you missed it' : 'correct answer'))
+                                 : (picked ? 'your answer, not correct' : '');
+            return revealRow(l, optionLabel(q, l), isCorrect, note);
         }).join('');
+        return '<ul class="trivia-options trivia-options--reveal" aria-label="Answer options">' + rows + '</ul>';
+    }
+
+    function revealResultLine(q, pa) {
+        var type = q.question_type || 'multiple_choice';
+        if (!pa) return 'You did not answer this question.';
+        var pts = parseInt(pa.points_awarded, 10) || 0;
+        if (parseInt(pa.is_correct, 10) === 1) return 'Correct. You earned ' + pts + (pts === 1 ? ' point.' : ' points.');
+        if (pts > 0) return 'Partly correct. You earned ' + pts + (pts === 1 ? ' point.' : ' points.');
+        if (type === 'short_answer' || type === 'long_answer') return 'Your answer was not an exact match. The host may still mark it.';
+        return 'Not correct. You earned no points.';
+    }
+
+    function buildReveal(q, data) {
+        var type = q.question_type || 'multiple_choice';
+        var pa   = data.player_answer;
+        var meta = parseMeta(q);
+        var result = revealResultLine(q, pa);
+        var html = '', spoken = '';
+
+        if (type === 'slider') {
+            var tol = parseFloat(meta.tolerance) || 0;
+            html = '<dl class="trivia-reveal-facts">' +
+                '<dt>Correct answer</dt><dd>' + escH(meta.correct) + '</dd>' +
+                '<dt>Your answer</dt><dd>' + (pa ? escH(parseFloat(pa.answer_text)) : 'No answer') + '</dd>' +
+                (tol > 0 ? '<dt>Half points if within</dt><dd>' + escH(tol) + '</dd>' : '') +
+                '</dl>';
+            spoken = 'The correct answer was ' + meta.correct + '.';
+        } else if (type === 'short_answer' || type === 'long_answer') {
+            var accepted = [meta.correct_text].concat(meta.alt_answers || []).filter(Boolean);
+            html = '<dl class="trivia-reveal-facts">' +
+                (accepted.length ? '<dt>Accepted answer' + (accepted.length > 1 ? 's' : '') + '</dt><dd>' + accepted.map(escH).join(', ') + '</dd>' : '') +
+                '<dt>Your answer</dt><dd>' + (pa ? escH(pa.answer_text) : 'No answer') + '</dd>' +
+                '</dl>';
+            spoken = accepted.length ? 'Accepted answer: ' + accepted[0] + '.' : '';
+        } else {
+            html = buildOptionsReveal(q, data);
+            if (type === 'multi_select') {
+                var names = (meta.correct_options || []).map(function(l){ return l.toUpperCase() + ', ' + optionLabel(q, l); });
+                spoken = 'Correct answers: ' + names.join('; ') + '.';
+            } else {
+                spoken = 'Correct answer: ' + String(q.correct_option || '').toUpperCase() + ', ' + optionLabel(q, q.correct_option) + '.';
+            }
+        }
+        return { html: html, result: escH(result), announce: 'Answer revealed. ' + result + ' ' + spoken };
     }
 
     function buildProgress(data) {

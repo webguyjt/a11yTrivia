@@ -3,7 +3,7 @@
  * Plugin Name: a11yTrivia
  * Plugin URI:  https://shiftoutstrategy.com
  * Description: Accessible, real-time, host-controlled trivia for live events. Includes SOC Hub for the shared question library.
- * Version:     3.0.1
+ * Version:     3.0.2
  * Author:      Shift Out Consulting
  * Text Domain: a11ytrivia
  * License:     GPL v2 or later
@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'A11YTRIVIA_VERSION', '3.0.1' );
+define( 'A11YTRIVIA_VERSION', '3.0.2' );
 define( 'A11YTRIVIA_DIR',     plugin_dir_path( __FILE__ ) );
 define( 'A11YTRIVIA_URL',     plugin_dir_url( __FILE__ ) );
 
