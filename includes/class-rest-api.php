@@ -21,15 +21,6 @@ defined( 'ABSPATH' ) || exit;
  *   DELETE /host/question/{id}
  *   GET    /host/question-tags
  *
- * Quizzes:
- *   GET    /host/quizzes
- *   POST   /host/quiz
- *   DELETE /host/quiz/{id}
- *   GET    /host/quiz/{id}/questions
- *   POST   /host/quiz/{id}/questions          (add question)
- *   DELETE /host/quiz/{id}/questions/{qid}    (remove question)
- *   POST   /host/quiz/{id}/questions/{qid}/move
- *
  * Content:
  *   GET    /host/content
  *   POST   /host/content
@@ -43,7 +34,6 @@ defined( 'ABSPATH' ) || exit;
  *   POST   /host/game/{id}/items              (add single item)
  *   POST   /host/game/{id}/items/set          (replace all items)
  *   DELETE /host/game/{id}/items/{item_id}
- *   POST   /host/game/{id}/load-quiz
  */
 class A11yTrivia_REST_API {
 
@@ -83,8 +73,6 @@ class A11yTrivia_REST_API {
 
         // Categories
 
-        // Quizzes
-
         // Content pages
 
         // Games
@@ -95,7 +83,6 @@ class A11yTrivia_REST_API {
         register_rest_route( $ns, '/host/game/(?P<id>\d+)/items',                       array( 'methods' => 'POST',   'callback' => array( __CLASS__, 'game_item_add' ),    'permission_callback' => array( __CLASS__, 'host_permission' ) ) );
         register_rest_route( $ns, '/host/game/(?P<id>\d+)/items/set',                   array( 'methods' => 'POST',   'callback' => array( __CLASS__, 'game_items_set' ),   'permission_callback' => array( __CLASS__, 'host_permission' ) ) );
         register_rest_route( $ns, '/host/game/(?P<id>\d+)/items/(?P<item_id>\d+)',      array( 'methods' => 'DELETE', 'callback' => array( __CLASS__, 'game_item_remove' ), 'permission_callback' => array( __CLASS__, 'host_permission' ) ) );
-        register_rest_route( $ns, '/host/game/(?P<id>\d+)/load-quiz',                   array( 'methods' => 'POST',   'callback' => array( __CLASS__, 'game_load_quiz' ),   'permission_callback' => array( __CLASS__, 'host_permission' ) ) );
     }
 
     // =========================================================================
@@ -396,7 +383,6 @@ class A11yTrivia_REST_API {
 
 
 
-    // ---- Quizzes ------------------------------------------------------------
 
 
 
@@ -455,15 +441,6 @@ class A11yTrivia_REST_API {
     public static function game_item_remove( WP_REST_Request $req ) {
         A11yTrivia_Game_Manager::remove_item( absint( $req->get_param( 'item_id' ) ) );
         return rest_ensure_response( array( 'status' => 'removed' ) );
-    }
-
-    public static function game_load_quiz( WP_REST_Request $req ) {
-        $count = A11yTrivia_Game_Manager::load_quiz(
-            absint( $req->get_param( 'id' ) ),
-            absint( $req->get_param( 'quiz_id' ) ),
-            (bool) $req->get_param( 'append' )
-        );
-        return rest_ensure_response( array( 'status' => 'loaded', 'count' => $count ) );
     }
 
     // =========================================================================

@@ -189,36 +189,6 @@ class A11yTrivia_Game_Manager {
         if ( $game_id ) self::repack_positions( $game_id );
     }
 
-    /**
-     * Bulk-load all questions from a quiz into a game.
-     */
-    public static function load_quiz( $game_id, $quiz_id, $append = false ) {
-        global $wpdb;
-        $game_id = absint( $game_id );
-        $quiz_id = absint( $quiz_id );
-
-        if ( ! $append ) {
-            $wpdb->delete( $wpdb->prefix . 'a11ytrivia_game_items', array( 'game_id' => $game_id ) );
-        }
-
-        $questions = SOC_Quiz_Manager::get_questions( $quiz_id );
-        $max = (int) $wpdb->get_var( $wpdb->prepare(
-            "SELECT MAX(position) FROM {$wpdb->prefix}a11ytrivia_game_items WHERE game_id = %d",
-            $game_id
-        ) );
-        $pos = $append ? $max + 1 : 0;
-
-        foreach ( $questions as $q ) {
-            $wpdb->insert( $wpdb->prefix . 'a11ytrivia_game_items', array(
-                'game_id'  => $game_id,
-                'item_type'=> 'question',
-                'item_id'  => $q->id,
-                'position' => $pos++,
-            ) );
-        }
-        return $pos;
-    }
-
     private static function repack_positions( $game_id ) {
         global $wpdb;
         $rows = $wpdb->get_results( $wpdb->prepare(

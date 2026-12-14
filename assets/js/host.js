@@ -733,7 +733,7 @@
             var nameEl = document.getElementById('trivia-game-builder-name');
             if (nameEl) nameEl.textContent = title;
             document.getElementById('trivia-game-builder-panel').style.display='';
-            await Promise.all([loadGameItems(), loadQuizzesForSelect(), loadContentForSelect()]);
+            await Promise.all([loadGameItems(), loadContentForSelect()]);
         }
 
         async function loadGameItems() {
@@ -764,7 +764,7 @@
         function renderSequence(items) {
             var el = document.getElementById('trivia-game-sequence');
             if (!el) return;
-            if (!items.length) { el.innerHTML='<p class="trivia-host-empty">No items yet. Load a quiz or add items below.</p>'; return; }
+            if (!items.length) { el.innerHTML='<p class="trivia-host-empty">No items yet. Add questions or content pages below.</p>'; return; }
 
             var tbody = '';
             items.forEach(function(item, i) {
@@ -876,19 +876,6 @@
             });
         }
 
-        async function loadQuizzesForSelect() {
-            try {
-                var data = await hFetch(CORE+'/host/quizzes');
-                var sel  = document.getElementById('trivia-load-quiz-select');
-                if (sel) {
-                    sel.innerHTML = '<option value="">— choose quiz —</option>' +
-                        (data.quizzes||[]).map(function(q){
-                            return '<option value="'+q.id+'">'+escH(q.title)+' ('+(q.question_count||0)+' Qs)</option>';
-                        }).join('');
-                }
-            } catch(e) {}
-        }
-
         async function loadContentForSelect() {
             try {
                 var data = await hFetch(CORE+'/host/content');
@@ -951,29 +938,6 @@
                 } catch(e) { showNotice(e.message,'error'); }
             });
         }
-
-        // Load quiz
-        var loadQuizBtn = document.getElementById('trivia-load-quiz-btn');
-        if (loadQuizBtn) loadQuizBtn.addEventListener('click', async function(){
-            var quizId = (document.getElementById('trivia-load-quiz-select')||{}).value;
-            if (!quizId) { showNotice('Select a quiz first.','error'); return; }
-            try {
-                await hFetch(API+'/host/game/'+activeBuilderGameId+'/load-quiz',
-                    {method:'POST',body:JSON.stringify({quiz_id:parseInt(quizId,10),append:false})});
-                showNotice('Quiz loaded.','success'); loadGameItems();
-            } catch(e) { showNotice(e.message,'error'); }
-        });
-
-        var appendQuizBtn = document.getElementById('trivia-load-quiz-append-btn');
-        if (appendQuizBtn) appendQuizBtn.addEventListener('click', async function(){
-            var quizId = (document.getElementById('trivia-load-quiz-select')||{}).value;
-            if (!quizId) { showNotice('Select a quiz first.','error'); return; }
-            try {
-                await hFetch(API+'/host/game/'+activeBuilderGameId+'/load-quiz',
-                    {method:'POST',body:JSON.stringify({quiz_id:parseInt(quizId,10),append:true})});
-                showNotice('Quiz appended.','success'); loadGameItems();
-            } catch(e) { showNotice(e.message,'error'); }
-        });
 
         // Add content page
         var addContentBtn = document.getElementById('trivia-add-content-btn');

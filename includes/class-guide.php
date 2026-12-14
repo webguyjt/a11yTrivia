@@ -22,16 +22,12 @@ class A11yTrivia_Guide {
                 'Open <a href="' . esc_url( $admin . '?page=a11ytrivia-questions' ) . '">Question Pool</a> and add questions. Pick a type: multiple choice, true/false, multi-select, short answer, long answer, slider or poll. Set the correct answer, points and timer. An explanation is optional and is shown after the answer is revealed.',
             ),
             array(
-                'Build a quiz (optional)',
-                'In <a href="' . esc_url( $admin . '?page=a11ytrivia-quizzes' ) . '">Quizzes</a>, group questions into a reusable set. Skip this if you would rather pick questions one at a time when you build a game.',
-            ),
-            array(
                 'Add content pages (optional)',
                 'In <a href="' . esc_url( $admin . '?page=a11ytrivia-content' ) . '">Content Pages</a>, write slides such as a welcome, a sponsor message or a break. They appear between questions.',
             ),
             array(
                 'Create the game and build its sequence',
-                'Open <a href="' . esc_url( $admin . '?page=a11ytrivia-games' ) . '">Games</a> and create a game. Add questions, quizzes and content pages in the order you want them shown. Drag or use the move buttons to reorder.',
+                'Open <a href="' . esc_url( $admin . '?page=a11ytrivia-games' ) . '">Games</a> and create a game. Add questions and content pages in the order you want them shown. Drag or use the move buttons to reorder.',
             ),
             array(
                 'Test it',
@@ -57,7 +53,7 @@ class A11yTrivia_Guide {
         ?>
         <div class="wrap trivia-guide">
             <h1>Setup Guide</h1>
-            <p class="trivia-guide__lead">Ten steps from an empty plugin to a live game. Steps 3 and 4 are optional.</p>
+            <p class="trivia-guide__lead">Nine steps from an empty plugin to a live game. Step 3 is optional.</p>
             <ol class="trivia-guide__steps">
                 <?php foreach ( $steps as $i => $step ) : ?>
                     <li class="trivia-guide__step" id="step-<?php echo (int) ( $i + 1 ); ?>">

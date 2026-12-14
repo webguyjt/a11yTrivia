@@ -18,7 +18,7 @@ class A11yTrivia_Admin {
         add_submenu_page( $parent, 'Dashboard', 'Dashboard', 'manage_options', 'a11ytrivia-dashboard', array( __CLASS__, 'page_dashboard' ) );
         add_submenu_page( $parent, 'Games',     'Games',     'manage_options', 'a11ytrivia-games',     array( __CLASS__, 'page_games' ) );
         // The question library screens come from SOC Hub, placed in this menu.
-        foreach ( array( 'quizzes', 'questions', 'content', 'categories' ) as $page ) {
+        foreach ( array( 'questions', 'content', 'categories' ) as $page ) {
             SOC_Library_Admin::add_page( $parent, 'a11ytrivia', $page );
         }
         add_submenu_page( $parent, 'Setup Guide', 'Setup Guide', 'manage_options', 'a11ytrivia-setup-guide', array( 'A11yTrivia_Guide', 'page_setup_guide' ) );
@@ -182,7 +182,6 @@ class A11yTrivia_Admin {
                         <ul style="margin:0;list-style:disc;padding-left:1.25rem;line-height:2;">
                             <li><a href="<?php echo esc_url( admin_url( 'admin.php?page=a11ytrivia-questions' ) ); ?>">Manage question bank</a></li>
                             <li><a href="<?php echo esc_url( admin_url( 'admin.php?page=a11ytrivia-categories' ) ); ?>">Manage categories</a></li>
-                            <li><a href="<?php echo esc_url( admin_url( 'admin.php?page=a11ytrivia-quizzes' ) ); ?>">Build quizzes</a></li>
                             <li><a href="<?php echo esc_url( admin_url( 'admin.php?page=a11ytrivia-content' ) ); ?>">Manage content pages</a></li>
                             <li><a href="<?php echo esc_url( admin_url( 'admin.php?page=a11ytrivia-games' ) ); ?>">Set up &amp; activate a game</a></li>
                         </ul>
@@ -237,18 +236,6 @@ class A11yTrivia_Admin {
                         <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
                             <button type="button" id="trivia-seq-save-btn" class="button button-primary">Save order</button>
                             <span class="description">Drag, click arrows, or edit numbers, then save.</span>
-                        </div>
-
-                        <!-- Load quiz shortcut -->
-                        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid #f0f0f1;">
-                            <strong style="font-size:.875rem;">Load a quiz:</strong>
-                            <div style="display:flex;gap:.75rem;margin-top:.5rem;flex-wrap:wrap;align-items:center;">
-                                <select id="trivia-load-quiz-select" style="flex:1;">
-                                    <option value="">— choose quiz —</option>
-                                </select>
-                                <button type="button" id="trivia-load-quiz-btn" class="button">Load (replace)</button>
-                                <button type="button" id="trivia-load-quiz-append-btn" class="button">Append</button>
-                            </div>
                         </div>
 
                         <!-- Add content page -->
