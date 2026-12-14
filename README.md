@@ -8,4 +8,4 @@ Accessible, real-time, host-controlled trivia for live events, for WordPress. By
 
 Player page: `[a11ytrivia_game]`. Audience page: `[a11ytrivia_spectator]`. Add `id="12"` to lock either to one game.
 
-The `soc-hub/` folder is a bundled copy of SOC Hub (repo: soc-core). Change it there, not here.
+The `soc-hub/` folder is a bundled copy of SOC Hub (repo: soc-hub). Change it there, not here.
