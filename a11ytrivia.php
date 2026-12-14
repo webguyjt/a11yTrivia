@@ -53,7 +53,7 @@ add_action( 'plugins_loaded', function () {
         return;
     }
 
-    SOC_Hub::register_product( 'a11ytrivia', array( 'name' => 'a11yTrivia', 'version' => A11YTRIVIA_VERSION ) );
+    SOC_Hub::register_product( 'a11ytrivia', array( 'name' => 'a11yTrivia', 'version' => A11YTRIVIA_VERSION, 'file' => plugin_basename( __FILE__ ) ) );
     SOC_Hub::use_module( 'library' );
     A11yTrivia_Installer::maybe_install();
 
